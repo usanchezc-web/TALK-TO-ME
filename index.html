@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Chat Anónimo de Ayuda</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #eef2ff; }
+#chat { width: 100%; height: 300px; border: 1px solid #ccc; padding: 10px; overflow-y: auto; background: white; }
+input { width: 80%; padding: 10px; }
+button { padding: 10px; }
+</style>
+</head>
+<body>
+<h2>Chat Anónimo de Ayuda Mutua</h2>
+
+<div id="estado">Presiona el botón para comenzar</div>
+<button onclick="buscarChat()">Buscar conversación</button>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="Escribe tu mensaje..." />
+<button onclick="enviar()">Enviar</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const chat = document.getElementById("chat");
+
+socket.on("estado", (msg) => {
+    chat.innerHTML += `<div><b>Sistema:</b> ${msg}</div>`;
+});
+
+socket.on("sistema", (msg) => {
+    chat.innerHTML += `<div style="color:red;"><b>Moderación:</b> ${msg}</div>`;
+});
+
+socket.on("mensaje", (data) => {
+    chat.innerHTML += `<div><b>Persona:</b> ${data.text}</div>`;
+});
+
+function buscarChat() {
+    socket.emit("buscar_chat");
+}
+
+function enviar() {
+    const txt = document.getElementById("msg").value;
+    if (txt.trim() === "") return;
+
+    socket.emit("mensaje", txt);
+    chat.innerHTML += `<div><b>Tú:</b> ${txt}</div>`;
+    document.getElementById("msg").value = "";
+}
+</script>
+</body>
+</html>
